@@ -461,54 +461,6 @@
       </aside>
     </section>
 
-    <!-- 17. EVALUATION -->
-    <section>
-      <h2>Evaluation against the success criteria</h2>
-      <table class="data">
-        <thead>
-          <tr><th>Criterion</th><th>Target</th><th>Result</th><th>Status</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Q1 – Permit volume</strong></td>
-            <td>MAPE ≈ 15% or better on the hold-out year.</td>
-            <td>ETS volume MAPE 5.4%; well under target.</td>
-            <td><span class="status met">Met</span></td>
-          </tr>
-          <tr>
-            <td><strong>Q1 – Project value</strong></td>
-            <td>MAPE ≈ 15% or better on the hold-out year.</td>
-            <td>MA(3) 11.7% (met); ETS 15.9% (just over).</td>
-            <td><span class="status partial">Partial</span></td>
-          </tr>
-          <tr>
-            <td><strong>Q2 – Cost model</strong></td>
-            <td>Meaningful adjusted R² and interpretable, significant drivers.</td>
-            <td>Adjusted R² = 0.510; 7 of 10 predictors significant at 5%.</td>
-            <td><span class="status met">Met</span></td>
-          </tr>
-          <tr>
-            <td><strong>Q3 – Community profiles</strong></td>
-            <td>Distinct, business-interpretable clusters with low SSE.</td>
-            <td>k = 4; SSE 594.62; converged at iteration 4.</td>
-            <td><span class="status met">Met</span></td>
-          </tr>
-          <tr>
-            <td><strong>Deliverables</strong></td>
-            <td>Cleaned dataset, three models, three visualizations/reports, conclusions.</td>
-            <td>All provided in the Excel workbooks and the final report.</td>
-            <td><span class="status met">Met</span></td>
-          </tr>
-        </tbody>
-      </table>
-      <p><small class="muted">Only the value forecast is partial: the moving average meets the target at 11.7%, while ETS lands at 15.9% because a few mega-projects dominate annual value.</small></p>
-      <aside class="notes">
-        Volume, the regression, the clustering, and the deliverables all meet their criteria. The
-        value forecast is partial: the moving average meets the target at 11.7%, while ETS lands at
-        15.9% because a few very large projects dominate annual value.
-      </aside>
-    </section>
-
     <!-- 18. CONCLUSIONS -->
     <section>
       <h2>What the City should take away</h2>
@@ -588,6 +540,7 @@
   Reveal.initialize({
     hash: true,
     center: true,
+    slideNumber: 'c/t',
     transition: 'slide',
     backgroundTransition: 'fade',
     width: 1280,
