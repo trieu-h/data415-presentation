@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calgary Building Permits · DATA 415</title>
+  <link rel="stylesheet" href="vendor/reveal.css">
+  <link rel="stylesheet" href="vendor/theme/solarized.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+
+    <!-- 1. TITLE -->
+    <section class="title-slide">
+      <h2>Calgary<br>Building Permits</h2>
+      <p>Forecasting 2027 activity, explaining project cost, and segmenting communities</p>
+      <p><small>Cristian Araya &nbsp;·&nbsp; Trieu Le &nbsp;·&nbsp; Mateus Simeao &nbsp;·&nbsp; Tishya Thakkar</small></p>
+      <p><small>DATA 415 · Final Project</small></p>
+      <p><small>City of Calgary Open Data</small></p>
+      <aside class="notes">
+        PRE-FLIGHT: replace [Student 1–4] and [Instructor Name] before delivery. Press O for the
+        slide overview, F for fullscreen, B for a black screen; keep a PDF backup. Good morning.
+        This project uses 27 years of City of Calgary building-permit data to answer three practical
+        questions about 2027 activity, project cost, and community development. The work follows the
+        DATA 415 methodology and is implemented in Excel.
+      </aside>
+    </section>
+
+    <!-- 2. AGENDA -->
+    <section class="agenda">
+      <h2>What we will cover</h2>
+      <div class="cols tight">
+        <div class="box">
+          <h3 class="c-blue">Understand</h3>
+          <ul class="tight small">
+            <li>Business understanding</li>
+            <li>Data understanding</li>
+            <li>Data preparation</li>
+          </ul>
+
+        </div>
+        <div class="box">
+          <h3 class="c-yellow">Model</h3>
+          <ul class="tight small">
+            <li>Excel predictive models</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3 class="c-green">Answer</h3>
+          <ul class="tight small">
+            <li>2027 forecast</li>
+            <li>Cost drivers</li>
+            <li>Community profiles</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3 class="c-orange">Evaluate</h3>
+          <ul class="tight small">
+            <li>Evaluation &amp; recommendations</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="notes">
+        We move in four acts: understand the business and the data, build the Excel models, answer
+        the three questions, then evaluate against the success criteria.
+      </aside>
+    </section>
+
+    <!-- 3. BUSINESS CONTEXT -->
+    <section>
+      <h2>Permits are an early indicator of Calgary's growth</h2>
+      <div style="max-width: 940px; margin: 0 auto; text-align: left;">
+        <div>
+          <ul>
+            <li>Every construction, renovation, addition, demolition, or change of use needs a permit.</li>
+            <li>The records reveal housing supply, commercial investment, and neighbourhood change.</li>
+            <li>The City uses permits to forecast workload, plan inspection capacity, and project fee revenue.</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="notes">
+        Building permits are a leading indicator: they show what is about to be built and how much
+        investment is moving through the city. The City needs this view to staff inspections and
+        project revenue, and communities need it to understand growth.
+      </aside>
+    </section>
+
+    <!-- 4. STAKEHOLDERS -->
+    <section>
+      <h2>Who this work serves</h2>
+      <p>Permit data supports four groups across the City.</p>
+      <div class="cols tight">
+        <div class="box blue fragment fade-up">
+          <h3 class="c-blue">Planning &amp; Development</h3>
+          <p class="small">Tracks where growth and permits are concentrated.</p>
+        </div>
+        <div class="box cyan fragment fade-up">
+          <h3 class="c-cyan">Building Services</h3>
+          <p class="small">Plans inspection capacity and workload.</p>
+        </div>
+        <div class="box orange fragment fade-up">
+          <h3 class="c-orange">Finance &amp; Revenue</h3>
+          <p class="small">Projects permit fee revenue.</p>
+        </div>
+        <div class="box green fragment fade-up">
+          <h3 class="c-green">Communities</h3>
+          <p class="small">Understand neighbourhood change and development.</p>
+        </div>
+      </div>
+      <aside class="notes">
+        The same permit record serves different decisions: planning tracks growth, building services
+        plans inspection capacity, finance projects fee revenue, and communities follow neighbourhood
+        change.
+      </aside>
+    </section>
+
+    <!-- 4. QUESTIONS -->
+    <section>
+      <!-- <h2>Three questions, each with a follow-up</h2> -->
+      <h2>What we set out to answer</h2>
+      <div class="cols tight">
+        <div class="box qcard fragment fade-up">
+          <h3 class="c-blue">How many permits and how much value will Calgary record in 2027?</h3>
+          <!-- <p class="small">Follow-up: which communities and permit types are trending up or down?</p> -->
+          <p class="pill-row"><span class="pill">Q1 · Forecast</span></p>
+        </div>
+        <div class="box qcard fragment fade-up">
+          <h3 class="c-orange">Which factors best explain a permit's estimated project cost?</h3>
+          <!-- <p class="small">Follow-up: which categories cost the most per unit or per square foot?</p> -->
+          <p class="pill-row"><span class="pill orange">Q2 · Regression</span></p>
+        </div>
+        <div class="box qcard fragment fade-up">
+          <h3 class="c-green">Can communities be segmented into meaningful development profiles?</h3>
+          <!-- <p class="small">Follow-up: do any permits look like cost or duration anomalies?</p> -->
+          <p class="pill-row"><span class="pill green">Q3 · Clustering</span></p>
+        </div>
+      </div>
+      <aside class="notes">
+        Q1 is a forecasting problem, Q2 is a supervised regression problem, and Q3 is an
+        unsupervised segmentation problem. Each has a follow-up that we answer with the reports.
+      </aside>
+    </section>
+
+    <!-- 5. DATA AT A GLANCE -->
+    <section>
+      <h2>A 27-year, 505,095-row permit history</h2>
+      <div class="cols center">
+        <div class="stats">
+          <div class="stat"><div class="n">505,095</div><div class="l">permit rows</div></div>
+          <div class="stat"><div class="n">30</div><div class="l">raw columns</div></div>
+          <div class="stat"><div class="n">44</div><div class="l">clean columns</div></div>
+          <div class="stat"><div class="n">333 MB</div><div class="l">source CSV</div></div>
+        </div>
+        <figure>
+          <img class="chart-img" src="assets/star_schema.png" alt="Building permits star schema: one fact table linked to date, class, permit, location, work, contractor, status and community dimensions">
+          <figcaption class="caption">One fact table (FACT_PERMIT) linked to date, class, work, community, location, contractor and status dimensions.</figcaption>
+        </figure>
+      </div>
+      <p><small class="muted">1999 → Nov 2026. No duplicate permit numbers or full rows. After cleaning: 505,095 × 44 with 18 engineered features and four geometry fields removed.</small></p>
+      <aside class="notes">
+        The source is a single City of Calgary extract. Each row is one permit. We treated it as a
+        star schema: the permit is the fact, and date, class, work, community, location, contractor
+        and status are dimensions.
+      </aside>
+    </section>
+
+    <!-- 6. DATA QUALITY -->
+    <section>
+      <h2>Clean without losing valid permits</h2>
+      <div class="cols center">
+        <figure>
+          <img class="chart-img" src="assets/missing_chart.png" alt="Missing data by field: square footage 69 percent, contractor 40 percent, applicant 30 percent, description 9 percent, project cost 7.8 percent">
+          <figcaption class="caption">Square footage is missing for 69% of records; project cost for 7.8%.</figcaption>
+        </figure>
+        <div>
+          <div class="box" style="margin-bottom:12px;">
+            <h3 class="c-blue">Nullify and flag</h3>
+            <p class="small">Invalid values nullified and flagged; the row count is preserved for volume forecasting.</p>
+          </div>
+          <div class="box" style="margin-bottom:12px;">
+            <h3 class="c-cyan">Types and categories</h3>
+            <p class="small">Dates, costs, square footage and unit counts were converted to consistent formats, and category labels were standardised.</p>
+          </div>
+          <div class="box">
+            <h3 class="c-orange">Work-class reconciliation</h3>
+            <p class="small">All 4,812 missing work-class values were filled: 4,811 became Unknown, and one typo ("9374new") was corrected to New.</p>
+          </div>
+        </div>
+      </div>
+      <aside class="notes">
+        The cleaning principle was to keep every valid permit. We nullified and flagged bad values
+        instead of dropping rows. Of 4,812 null work classes, 4,811 became Unknown and one typo was
+        fixed to New. Square footage is the biggest gap, which matters for the cost model later.
+      </aside>
+    </section>
+
+    <!-- 7. EXCEL METHODS -->
+    <section>
+      <h2>How we modelled each question </h2>
+      <div class="cols tight">
+        <div class="box">
+          <h3 class="c-blue">Moving averages + ETS</h3>
+          <p class="small"><em>ETS = Excel's seasonal exponential smoothing</em></p>
+          <p class="small">MA(3), MA(12), exponential smoothing (0.3) and FORECAST.ETS with 12-month seasonality.</p>
+          <p><span class="pill">Q1 · Forecast</span></p>
+        </div>
+        <div class="box">
+          <h3 class="c-orange">LINEST regression</h3>
+          <p class="small"><em>LINEST = Excel's multiple-regression function</em></p>
+          <p class="small">One-hot encoded multiple regression on raw cost and log cost, with 10 predictors.</p>
+          <p><span class="pill orange">Q2 · Explain</span></p>
+        </div>
+        <div class="box">
+          <h3 class="c-green">Iterative KMeans</h3>
+          <p class="small"><em>KMeans groups communities by similarity</em></p>
+          <p class="small">RANDBETWEEN seed, AVERAGEIF centroids, Euclidean distance, MIN/MATCH assignment and SSE.</p>
+          <p><span class="pill green">Q3 · Segment</span></p>
+        </div>
+      </div>
+      <aside class="notes">
+        We deliberately used the DATA 415 toolkit: moving averages and ETS for the forecast, LINEST
+        for the regression, and an iterative KMeans built from Excel functions. The workbook keeps
+        the formulas visible rather than hiding the work in a black box.
+      </aside>
+    </section>
+
+    <!-- 8. Q1 PERMITS -->
+    <section>
+      <h2>Permit volume in 2027 should hold near recent levels</h2>
+      <div class="cols center">
+        <figure>
+          <img class="chart-img" src="assets/fig_q1_permits.png" alt="Monthly permits 2023 to 2026 with ETS and ES forecasts for 2027; ETS peaks near 2,400 in summer and falls to about 1,550 by December">
+          <figcaption class="caption">Excel FORECAST.ETS on 330 complete months; actuals to November 2026.</figcaption>
+        </figure>
+        <div>
+          <div class="stats">
+            <div class="stat"><div class="n">24,735</div><div class="l">ETS permits</div></div>
+            <div class="stat"><div class="n">25,768</div><div class="l">ES permits</div></div>
+            <div class="stat"><div class="n">5.4%</div><div class="l">permit MAPE</div></div>
+            <div class="stat"><div class="n">12</div><div class="l">month seasonality</div></div>
+          </div>
+          <p><small class="muted">ETS beats the 3-month moving average on volume (5.4% versus 8.6% MAPE).</small></p>
+        </div>
+      </div>
+      <aside class="notes">
+        Permit volume shows a stable spring-summer peak and a December trough. ETS captures that
+        seasonal shape and projects about 24,700 permits for 2027, with a backtest error of 5.4%.
+        The exponential-smoothing alternative is flat and a little higher at about 25,800.
+      </aside>
+    </section>
+
+    <!-- 9. Q1 VALUE -->
+    <section>
+      <h2>Project value is higher, but less certain</h2>
+      <div class="cols center">
+        <figure>
+          <img class="chart-img" src="assets/fig_q1_value.png" alt="Monthly project value 2023 to 2026 in millions, with ETS and ES forecasts for 2027 near 600 million per month">
+          <figcaption class="caption">Monthly project value in $ millions; ETS and ES forecasts for 2027.</figcaption>
+        </figure>
+        <div>
+          <div class="stats">
+            <div class="stat"><div class="n">$7.61B</div><div class="l">ETS value (primary)</div></div>
+            <div class="stat"><div class="n">$7.76B</div><div class="l">ES value</div></div>
+            <div class="stat"><div class="n">11.7%</div><div class="l">MA(3) backtest error</div></div>
+            <div class="stat"><div class="n">15.9%</div><div class="l">ETS backtest error</div></div>
+          </div>
+          <p><small class="muted">Read $7.6B–$7.8B as a range: ETS is the primary model at $7.61B (15.9% error), while the moving-average check backtests better at 11.7%. Mega-projects dominate annual value.</small></p>
+        </div>
+      </div>
+      <aside class="notes">
+        The value forecast is higher than the permit forecast suggests because large projects carry
+        disproportionate value. ETS is the primary model at $7.61B, but its 15.9% backtest error is
+        above target, while the moving average backtests better at 11.7% and the ES alternative
+        lands at $7.76B. That is why we present value as a range.
+      </aside>
+    </section>
+
+    <!-- 10. Q1 MIX -->
+    <section>
+      <h2> Fewer permits, bigger projects</h2>
+      <div class="swap-stack">
+      <div class="cards-group fragment fade-out">
+        <div class="cols">
+          <div class="box">
+            <h3 class="c-orange">Residential value is softening</h3>
+            <div class="deltas">
+              <div><div class="n c-orange">-3.3%</div><div class="l">permits</div></div>
+              <div><div class="n c-orange">-15.0%</div><div class="l">value</div></div>
+            </div>
+            <p class="small">Equal-period comparison removes the incomplete December.</p>
+          </div>
+          <div class="box">
+            <h3 class="c-green">Non-residential value is rising</h3>
+            <div class="deltas">
+              <div><div class="n">-3.9%</div><div class="l">permits</div></div>
+              <div><div class="n c-green">+59.6%</div><div class="l">value</div></div>
+            </div>
+            <p class="small">Fewer permits, but much larger projects.</p>
+          </div>
+        </div>
+        <div class="cols" style="margin-top:16px;">
+          <div class="box">
+            <h3 class="c-green">Growing communities</h3>
+            <p class="small">Huxley +79% · Ricardo Ranch +41% · Lewisburg +39%</p>
+          </div>
+          <div class="box">
+            <h3 class="c-orange">Cooling communities</h3>
+            <p class="small">Copperfield -44% · Walden -35% · Carrington -30%</p>
+          </div>
+        </div>
+      </div>
+      <div class="big-statement fragment fade-up">Growth is concentrated in newer communities, while several established residential communities are cooling. This is the mix shift the City should plan for.</div>
+      </div>
+      <aside class="notes">
+        On an equal-period basis, residential activity is down in both permits and value, while
+        non-residential value is up almost 60%. Growth is concentrated in newer communities, while
+        several established residential communities are cooling. This is the mix shift the City
+        should plan for.
+      </aside>
+    </section>
+
+    <!-- 11. Q2 DRIVERS -->
+    <section>
+      <h2>What drives a permit's project cost? </h2>
+      <div class="cols center">
+        <figure>
+          <img class="chart-img" src="assets/fig_q2_drivers.png" alt="Standardized cost drivers: new construction 0.82, existing work class 0.59, square footage reported 0.51, applied year 0.19, housing units 0.16, total square feet 0.10, processing days 0.10; non-residential and residential and applied month not significant">
+          <figcaption class="caption">Standardized coefficients; blue bars are significant at the 5% level.</figcaption>
+        </figure>
+        <div>
+          <div class="stats">
+            <div class="stat"><div class="n">0.511</div><div class="l">R² (log cost)</div></div>
+            <div class="stat"><div class="n">0.510</div><div class="l">adjusted R²</div></div>
+            <div class="stat"><div class="n">520.5</div><div class="l">F statistic</div></div>
+            <div class="stat"><div class="n">5,000</div><div class="l">permit sample</div></div>
+          </div>
+          <p><small class="muted">7 of 10 predictors are significant. Applied month and broad class labels are not significant once size and work type are controlled.</small></p>
+        </div>
+      </div>
+      <aside class="notes">
+        The largest standardized effects are new construction, existing work class, and whether
+        square footage is reported. Housing units, total square footage, processing days and year
+        are also positive and significant. Timing within the year and broad class labels add little
+        once we know what is being built and how large it is.
+      </aside>
+    </section>
+
+    <!-- 12. Q2 RATIOS -->
+    <section>
+      <h2>New-build work costs about four times existing residential per unit</h2>
+      <div class="cols tight">
+        <div class="box">
+          <h3 class="c-blue">New residential</h3>
+          <p><span class="c-blue" style="font-size:1.7em;font-weight:700;">$114</span> <span class="tiny muted">per square foot</span></p>
+          <p><span class="c-blue" style="font-size:1.7em;font-weight:700;">$205,035</span> <span class="tiny muted">per unit</span></p>
+        </div>
+        <div class="box">
+          <h3 class="c-orange">New Non-residential</h3>
+          <p><span class="c-orange" style="font-size:1.7em;font-weight:700;">$203,443</span> <span class="tiny muted">per unit</span></p>
+        </div>
+        <div class="box">
+          <h3>Existing residential</h3>
+          <p><span style="font-size:1.7em;font-weight:700;">$52,398</span> <span class="tiny muted">per unit</span></p>
+        </div>
+      </div>
+      <p><small class="muted">Cost review should focus on new-build and non-residential permits.</small></p>
+      <aside class="notes">
+        The follow-up ratios make the regression concrete. New residential work averages about $114
+        per square foot and $205,000 per unit, while existing residential work averages about
+        $52,000 per unit. Non-residential new work is similar per unit to new residential, which is
+        why a small number of large permits can move the annual value total.
+      </aside>
+    </section>
+
+    <!-- 13. Q3 CLUSTERS -->
+    <section>
+      <h2>Calgary's four community profiles </h2>
+      <div class="cols center">
+        <figure>
+          <img class="chart-img" src="assets/fig_q3_clusters.png" alt="Community clusters on log permits and log mean cost: high-growth suburban, mature residential, commercial and industrial, and low-density established">
+        </figure>
+        <div>
+          <div class="stats">
+            <div class="stat"><div class="n">263</div><div class="l">communities</div></div>
+            <div class="stat"><div class="n">4</div><div class="l">clusters</div></div>
+            <div class="stat"><div class="n">594.62</div><div class="l">final SSE</div></div>
+            <div class="stat"><div class="n">4</div><div class="l">iterations to converge</div></div>
+          </div>
+          <p><small class="muted">These groups differ by activity, cost, and development mix, not geography alone.</small></p>
+        </div>
+      </div>
+      <aside class="notes">
+        The KMeans model converged at iteration 4 with an SSE of 594.62. The four clusters separate
+        cleanly in the volume-cost plane: high-growth suburban, mature residential, commercial and
+        industrial, and low-density established communities.
+      </aside>
+    </section>
+
+    <!-- 14. Q3 PROFILES -->
+    <section>
+      <h2>What each community profile needs</h2>
+      <div class="cols">
+        <div class="box">
+          <h3 class="c-blue">High-growth suburban</h3>
+          <p class="tiny muted">76 communities</p>
+          <div class="facts">
+            <div><div class="n hl hl-blue">3,863</div><div class="l">avg permits</div></div>
+            <div><div class="n">$293k</div><div class="l">mean cost</div></div>
+            <div><div class="n hl hl-blue">68%</div><div class="l">new build</div></div>
+            <div><div class="n">25.8</div><div class="l">Processing Days</div></div>
+          </div>
+          <p class="need"><strong class="c-blue">Needs:</strong> faster review for high-volume new housing.</p>
+          <p class="tiny muted">95% residential · Saddle Ridge, Cranston</p>
+        </div>
+        <div class="box">
+          <h3 class="c-cyan">Mature residential</h3>
+          <p class="tiny muted">71 communities</p>
+          <div class="facts">
+            <div><div class="n hl hl-cyan">1,675</div><div class="l">avg permits</div></div>
+            <div><div class="n">$157k</div><div class="l">mean cost</div></div>
+            <div><div class="n hl hl-cyan">33%</div><div class="l">new build</div></div>
+            <div><div class="n">23.0</div><div class="l">Processing Days</div></div>
+          </div>
+          <p class="need"><strong class="c-cyan">Needs:</strong> steady support for renovations and additions.</p>
+          <p class="tiny muted">85% residential · Bowness, Signal Hill</p>
+        </div>
+      </div>
+      <div class="cols" style="margin-top:16px;">
+        <div class="box">
+          <h3 class="c-orange">Commercial / industrial</h3>
+          <p class="tiny muted">64 communities</p>
+          <div class="facts">
+            <div><div class="n">958</div><div class="l">avg permits</div></div>
+            <div><div class="n hl hl-orange">$878k</div><div class="l">mean cost</div></div>
+            <div><div class="n">17%</div><div class="l">new build</div></div>
+            <div><div class="n hl hl-orange">42.9</div><div class="l">Processing Days</div></div>
+          </div>
+          <p class="need"><strong class="c-orange">Needs:</strong> specialist review to cut the longest processing times.</p>
+          <p class="tiny muted">12% residential · Downtown Core, Beltline</p>
+        </div>
+        <div class="box">
+          <h3 class="c-green">Low-density established</h3>
+          <p class="tiny muted">52 communities</p>
+          <div class="facts">
+            <div><div class="n hl hl-green">562</div><div class="l">avg permits</div></div>
+            <div><div class="n">$103k</div><div class="l">mean cost</div></div>
+            <div><div class="n">23%</div><div class="l">new build</div></div>
+            <div><div class="n hl hl-green">19.7</div><div class="l">Processing Days</div></div>
+          </div>
+          <p class="need"><strong class="c-green">Needs:</strong> light, fast service for small residential work.</p>
+          <p class="tiny muted">87% residential · Scenic Acres, Hawkwood</p>
+        </div>
+      </div>
+      <aside class="notes">
+        The profile cards show how different the clusters are. High-growth suburban communities
+        combine high volume with 68% new construction. The commercial core is only 12% residential
+        but has the highest mean cost and the longest processing time. Low-density established
+        communities have few permits and almost no multi-unit housing.
+      </aside>
+    </section>
+
+    <!-- 17. EVALUATION -->
+    <section>
+      <h2>Evaluation against the success criteria</h2>
+      <table class="data">
+        <thead>
+          <tr><th>Criterion</th><th>Target</th><th>Result</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Q1 – Permit volume</strong></td>
+            <td>MAPE ≈ 15% or better on the hold-out year.</td>
+            <td>ETS volume MAPE 5.4%; well under target.</td>
+            <td><span class="status met">Met</span></td>
+          </tr>
+          <tr>
+            <td><strong>Q1 – Project value</strong></td>
+            <td>MAPE ≈ 15% or better on the hold-out year.</td>
+            <td>MA(3) 11.7% (met); ETS 15.9% (just over).</td>
+            <td><span class="status partial">Partial</span></td>
+          </tr>
+          <tr>
+            <td><strong>Q2 – Cost model</strong></td>
+            <td>Meaningful adjusted R² and interpretable, significant drivers.</td>
+            <td>Adjusted R² = 0.510; 7 of 10 predictors significant at 5%.</td>
+            <td><span class="status met">Met</span></td>
+          </tr>
+          <tr>
+            <td><strong>Q3 – Community profiles</strong></td>
+            <td>Distinct, business-interpretable clusters with low SSE.</td>
+            <td>k = 4; SSE 594.62; converged at iteration 4.</td>
+            <td><span class="status met">Met</span></td>
+          </tr>
+          <tr>
+            <td><strong>Deliverables</strong></td>
+            <td>Cleaned dataset, three models, three visualizations/reports, conclusions.</td>
+            <td>All provided in the Excel workbooks and the final report.</td>
+            <td><span class="status met">Met</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p><small class="muted">Only the value forecast is partial: the moving average meets the target at 11.7%, while ETS lands at 15.9% because a few mega-projects dominate annual value.</small></p>
+      <aside class="notes">
+        Volume, the regression, the clustering, and the deliverables all meet their criteria. The
+        value forecast is partial: the moving average meets the target at 11.7%, while ETS lands at
+        15.9% because a few very large projects dominate annual value.
+      </aside>
+    </section>
+
+    <!-- 18. CONCLUSIONS -->
+    <section>
+      <h2>What the City should take away</h2>
+      <div class="cols tight">
+        <div class="box">
+          <h3 class="c-blue">Stable volume, shifting mix</h3>
+          <p class="small">About <strong>24,700 permits</strong> and <strong>$7.6B</strong> in 2027.
+          Residential value fell <strong>15.0%</strong> (Jan–Nov) while non-residential value rose
+          <strong>59.6%</strong> — plan for fewer but larger projects.</p>
+        </div>
+        <div class="box">
+          <h3 class="c-orange">Size and work type set cost</h3>
+          <p class="small">New residential averages <strong>$114/sq ft</strong> and
+          <strong>$205,035/unit</strong>; existing residential averages about
+          <strong>$52,398/unit</strong> — roughly one-quarter of new-build cost.</p>
+        </div>
+        <div class="box">
+          <h3 class="c-green">Four profiles need different capacity</h3>
+          <p class="small">High-growth (<strong>76 communities</strong>, 3,863 avg permits) and
+          commercial (<strong>42.9-day</strong> processing) need the most review capacity; low-density
+          needs light, fast service (<strong>19.7 days</strong>).</p>
+        </div>
+      </div>
+      <aside class="notes">
+        The three answers fit together: the market is stable in volume but shifting toward larger
+        non-residential projects; cost is driven by size and work type; and the community landscape
+        separates into four profiles that can support operational decisions.
+      </aside>
+    </section>
+
+    <!-- 19. RECOMMENDATIONS -->
+    <section>
+      <h2>What to do next — and what limits the answers</h2>
+      <div class="cols">
+        <div class="box">
+          <h3 class="c-blue">Recommendations</h3>
+          <ul class="tight small">
+            <li>Validate the high cost-per-square-foot and long-duration permits before benchmarking.</li>
+            <li>Monitor non-residential value concentration and the cooling residential communities.</li>
+            <li>Refresh the forecast quarterly and track community profiles over time.</li>
+            <li>Improve square-footage and cost capture at intake.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3 class="c-orange">Limitations</h3>
+          <ul class="tight small">
+            <li>December 2026 is incomplete and may be revised.</li>
+            <li>The regression is observational, not causal.</li>
+            <li>Square footage is reported for only about 31% of permits.</li>
+            <li>Value forecasts are sensitive to a few very large projects.</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="notes">
+        The recommendations focus on data quality and monitoring. The limitations are important for
+        honest use: the final year is incomplete, the cost model is observational, square footage is
+        sparse, and value is sensitive to mega-projects.
+      </aside>
+    </section>
+
+    <!-- 20. CLOSING -->
+    <section>
+      <h2>Thank you for listening</h2>
+      <aside class="notes">
+        Thank you. I'm happy to take questions on the forecast, the regression, the clusters, or the
+        Excel implementation.
+      </aside>
+    </section>
+
+  </div>
+</div>
+
+<script src="vendor/reveal.js"></script>
+<script src="vendor/notes.js"></script>
+<script src="vendor/zoom.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    center: true,
+    transition: 'slide',
+    backgroundTransition: 'fade',
+    width: 1280,
+    height: 800,
+    margin: 0.05,
+    plugins: [ RevealNotes, RevealZoom ]
+  });
+</script>
+</body>
+</html>
