@@ -90,29 +90,34 @@
     <!-- 4. STAKEHOLDERS -->
     <section>
       <h2>Who this work serves</h2>
-      <p>Permit data supports four groups across the City.</p>
-      <div class="cols tight">
-        <div class="box blue fragment fade-up">
-          <h3 class="c-blue">Planning &amp; Development</h3>
-          <p class="small">Tracks where growth and permits are concentrated.</p>
+      <p>Permit data supports five groups across the City.</p>
+      <div style="display:grid; grid-template-columns:repeat(6,1fr); grid-auto-rows:1fr; gap:16px; text-align:left;">
+        <div class="box blue fragment fade-up" style="grid-column:span 2;">
+          <h3 class="c-blue">Planning &amp; Building Services</h3>
+          <p class="small">Forecast workload, plan staffing and inspection capacity, and project permit-fee revenue.</p>
         </div>
-        <div class="box cyan fragment fade-up">
-          <h3 class="c-cyan">Building Services</h3>
-          <p class="small">Plans inspection capacity and workload.</p>
+        <div class="box cyan fragment fade-up" style="grid-column:span 2;">
+          <h3 class="c-cyan">Developers &amp; Home Builders</h3>
+          <p class="small">Understand demand trends by community and project type, and benchmark expected construction costs.</p>
         </div>
-        <div class="box orange fragment fade-up">
-          <h3 class="c-orange">Finance &amp; Revenue</h3>
-          <p class="small">Projects permit fee revenue.</p>
+        <div class="box orange fragment fade-up" style="grid-column:span 2;">
+          <h3 class="c-orange">Planners &amp; Infrastructure</h3>
+          <p class="small">Identify growth corridors and anticipate roads, utilities, schools, and emergency services.</p>
         </div>
-        <div class="box green fragment fade-up">
-          <h3 class="c-green">Communities</h3>
-          <p class="small">Understand neighbourhood change and development.</p>
+        <div class="box green fragment fade-up" style="grid-column:2 / span 2;">
+          <h3 class="c-green">Investors &amp; Analysts</h3>
+          <p class="small">Gauge the health and direction of Calgary's construction and housing market.</p>
+        </div>
+        <div class="box yellow fragment fade-up" style="grid-column:4 / span 2;">
+          <h3 class="c-yellow">Residents &amp; Communities</h3>
+          <p class="small">Understand how their neighbourhoods are changing.</p>
         </div>
       </div>
       <aside class="notes">
-        The same permit record serves different decisions: planning tracks growth, building services
-        plans inspection capacity, finance projects fee revenue, and communities follow neighbourhood
-        change.
+        Section 1.2 names five stakeholder groups. The City's planning and building-services teams use
+        the forecast to plan staffing, inspection capacity and permit-fee revenue. Developers benchmark
+        demand and construction costs, infrastructure planners find growth corridors, investors read the
+        market, and residents and community associations see how their neighbourhoods are changing.
       </aside>
     </section>
 
@@ -143,36 +148,102 @@
       </aside>
     </section>
 
-    <!-- 5. DATA AT A GLANCE -->
+    <!-- 5. DATA DICTIONARY -->
     <section>
-      <h2>A 27-year, 505,095-row permit history</h2>
-      <div class="cols center">
-        <div class="stats">
-          <div class="stat"><div class="n">505,095</div><div class="l">permit rows</div></div>
-          <div class="stat"><div class="n">30</div><div class="l">raw columns</div></div>
-          <div class="stat"><div class="n">44</div><div class="l">clean columns</div></div>
-          <div class="stat"><div class="n">333 MB</div><div class="l">source CSV</div></div>
-        </div>
-        <figure>
-          <img class="chart-img" src="assets/star_schema.png" alt="Building permits star schema: one fact table linked to date, class, permit, location, work, contractor, status and community dimensions">
-          <figcaption class="caption">One fact table (FACT_PERMIT) linked to date, class, work, community, location, contractor and status dimensions.</figcaption>
-        </figure>
-      </div>
-      <p><small class="muted">1999 → Nov 2026. No duplicate permit numbers or full rows. After cleaning: 505,095 × 44 with 18 engineered features and four geometry fields removed.</small></p>
+      <h2>CALGARY PERMITS DATASET OVERVIEW</h2>
+      <table class="data">
+        <thead>
+          <tr>
+            <th style="width:22%">Group</th>
+            <th>Fields</th>
+            <th class="num" style="width:8%">#</th>
+          </tr>
+        </thead>
+        <tbody class="fragment custom dq-eng">
+          <tr>
+            <td>Identity</td>
+            <td>PermitNum, StatusCurrent</td>
+            <td class="num">2</td>
+          </tr>
+          <tr>
+            <td>Dates &amp; duration</td>
+            <td>AppliedDate, IssuedDate, CompletedDate, <span class="eng">AppliedYear</span>, <span class="eng">AppliedMonth</span>, <span class="eng">AppliedQuarter</span>, <span class="eng">AppliedYearMonth</span>, <span class="eng">ProcessingDays</span>, <span class="eng">ConstructionDays</span>, <span class="eng">TotalDays</span></td>
+            <td class="num">10</td>
+          </tr>
+          <tr>
+            <td>Classification</td>
+            <td>PermitType, PermitTypeMapped, PermitClass, PermitClassGroup, PermitClassMapped, WorkClass, WorkClassGroup, WorkClassMapped</td>
+            <td class="num">8</td>
+          </tr>
+          <tr>
+            <td>Measures</td>
+            <td>HousingUnits, EstProjectCost, TotalSqFt, <span class="eng">CostPerSqFt</span>, <span class="eng">CostPerUnit</span></td>
+            <td class="num">5</td>
+          </tr>
+          <tr>
+            <td>Quality flags</td>
+            <td><span class="eng">IsCompleted</span>, <span class="eng">IsResidential</span>, <span class="eng">IsNew</span>, <span class="eng">IsBuilding</span>, <span class="eng">HasValidCost</span>, <span class="eng">HasValidSqft</span>, <span class="eng">HasValidGeo</span>, <span class="eng">CostOutlier</span>, <span class="eng">SqftOutlier</span></td>
+            <td class="num">9</td>
+          </tr>
+          <tr>
+            <td>Descriptive</td>
+            <td>Description, ApplicantName, ContractorName, OriginalAddress</td>
+            <td class="num">4</td>
+          </tr>
+          <tr>
+            <td>Geography</td>
+            <td>CommunityCode, CommunityName, Latitude, Longitude, LocationCount, LocationTypes</td>
+            <td class="num">6</td>
+          </tr>
+        </tbody>
+      </table>
+      <p><small class="muted">Source: City of Calgary open data, 1999 → Nov 2026.</small></p>
       <aside class="notes">
-        The source is a single City of Calgary extract. Each row is one permit. We treated it as a
-        star schema: the permit is the fact, and date, class, work, community, location, contractor
-        and status are dimensions.
+        All possible values for the categorical fields (date and numeric fields omitted).
+        <br><br>
+        <strong>StatusCurrent (24)</strong> — Application Received · Cancelled · Completed · Expired ·
+        File Closed · Final Phase · Hold · Hold - Completeness Review · Hold - Pending Plans Review ·
+        Hold - Prescreen Review · In Review · Issued Permit · New · Pending - Building By-Law Review ·
+        Pending Completeness Review · Pending Plans Review · Pending Plans Review Assignment ·
+        Pending Prescreen Review · Pre Backfill Phase · Pre Board Phase · Re-instated · Refused ·
+        Suspended-Expired · Work Restarted.
+        <br><br>
+        <strong>PermitType (5)</strong> — Commercial / Multi Family Project · Demolition ·
+        Environmental Restoration Permit · Residential Improvement Project · Single Construction Permit.
+        <br><br>
+        <strong>PermitTypeMapped (2)</strong> — Building · Demolition.
+        <br><br>
+        <strong>PermitClassGroup (16)</strong> — Additional Dwelling · Apartment · Commercial · Garage ·
+        General · Government · Industrial · Institutional · Retaining Wall · Secondary Suites ·
+        Single Family · Special Function Ten · Swimming Pool · Townhouse · Two Family · Unspecified.
+        <br><br>
+        <strong>PermitClassMapped (3)</strong> — Non-Residential · Residential · Unspecified.
+        <br><br>
+        <strong>PermitClass (326 distinct codes)</strong> — e.g. 1106 - Single Family House ·
+        3402 - Office · 1401 - Basement Development · 1104 - Deck (too many to list in full).
+        <br><br>
+        <strong>WorkClass (9)</strong> — Addition · Air Conditioning · Alteration · Demolition ·
+        Fire/ Security Alarm · New · Repair · Temporary · Unspecified.
+        <br><br>
+        <strong>WorkClassGroup (4)</strong> — Demolition · Improvement · New · Unspecified.
+        <br><br>
+        <strong>WorkClassMapped (3)</strong> — Existing · New · Unknown.
+        <br><br>
+        <strong>Quality flags (True / False)</strong> — IsCompleted · IsResidential · IsNew · IsBuilding ·
+        HasValidCost · HasValidSqft · HasValidGeo · CostOutlier · SqftOutlier.
+        <br><br>
+        <strong>Geography</strong> — CommunityCode (316 distinct) and CommunityName (317 distinct) are
+        high-cardinality, e.g. CAR / CARRINGTON. LocationTypes is built from
+        Building · Building Suite · Entryway · Structure · Titled Parcel, joined with ";" (1,156 combinations).
       </aside>
     </section>
 
-    <!-- 6. DATA QUALITY -->
+    <!-- 7. DATA QUALITY -->
     <section>
-      <h2>Clean without losing valid permits</h2>
+      <h2>How we cleaned the dataset</h2>
       <div class="cols center">
         <figure>
           <img class="chart-img" src="assets/missing_chart.png" alt="Missing data by field: square footage 69 percent, contractor 40 percent, applicant 30 percent, description 9 percent, project cost 7.8 percent">
-          <figcaption class="caption">Square footage is missing for 69% of records; project cost for 7.8%.</figcaption>
         </figure>
         <div>
           <div class="box" style="margin-bottom:12px;">
@@ -184,15 +255,15 @@
             <p class="small">Dates, costs, square footage and unit counts were converted to consistent formats, and category labels were standardised.</p>
           </div>
           <div class="box">
-            <h3 class="c-orange">Work-class reconciliation</h3>
-            <p class="small">All 4,812 missing work-class values were filled: 4,811 became Unknown, and one typo ("9374new") was corrected to New.</p>
+            <h3 class="c-orange">Engineered features</h3>
+            <p class="small">Added 18 derived fields — dates, durations, cost ratios and quality flags — so the data supports forecasting, regression and clustering.</p>
           </div>
         </div>
       </div>
       <aside class="notes">
         The cleaning principle was to keep every valid permit. We nullified and flagged bad values
-        instead of dropping rows. Of 4,812 null work classes, 4,811 became Unknown and one typo was
-        fixed to New. Square footage is the biggest gap, which matters for the cost model later.
+        instead of dropping rows, standardised types and categories, and added 18 engineered fields
+        for the three questions. Square footage is the biggest gap, which matters for the cost model later.
       </aside>
     </section>
 
@@ -227,7 +298,7 @@
     </section>
 
     <!-- 8. Q1 PERMITS -->
-    <section>
+    <section data-qtag="Q1 · Forecast" data-qclass="q1">
       <h2>Permit volume in 2027 should hold near recent levels</h2>
       <div class="cols center">
         <figure>
@@ -241,7 +312,7 @@
             <div class="stat"><div class="n">5.4%</div><div class="l">permit MAPE</div></div>
             <div class="stat"><div class="n">12</div><div class="l">month seasonality</div></div>
           </div>
-          <p><small class="muted">ETS beats the 3-month moving average on volume (5.4% versus 8.6% MAPE).</small></p>
+          <p><small class="muted">Backtest error on volume, all four methods: <strong>ETS 5.4%</strong> · MA(3) 8.6% · ES(0.3) 15.4% · MA(12) 16.8% — ETS is the most accurate.</small></p>
         </div>
       </div>
       <aside class="notes">
@@ -252,7 +323,7 @@
     </section>
 
     <!-- 9. Q1 VALUE -->
-    <section>
+    <section data-qtag="Q1 · Forecast" data-qclass="q1">
       <h2>Project value is higher, but less certain</h2>
       <div class="cols center">
         <figure>
@@ -266,7 +337,7 @@
             <div class="stat"><div class="n">11.7%</div><div class="l">MA(3) backtest error</div></div>
             <div class="stat"><div class="n">15.9%</div><div class="l">ETS backtest error</div></div>
           </div>
-          <p><small class="muted">Read $7.6B–$7.8B as a range: ETS is the primary model at $7.61B (15.9% error), while the moving-average check backtests better at 11.7%. Mega-projects dominate annual value.</small></p>
+          <p><small class="muted">Plan for about <strong>$7.6B–$7.8B</strong> in 2027. Our main forecast is $7.61B, but it can be off by roughly 16% year to year. A few very large projects drive most of the yearly total.</small></p>
         </div>
       </div>
       <aside class="notes">
@@ -278,7 +349,7 @@
     </section>
 
     <!-- 10. Q1 MIX -->
-    <section>
+    <section data-qtag="Q1 · Forecast" data-qclass="q1">
       <h2> Fewer permits, bigger projects</h2>
       <div class="swap-stack">
       <div class="cards-group fragment fade-out">
@@ -311,7 +382,7 @@
           </div>
         </div>
       </div>
-      <div class="big-statement fragment fade-up">Growth is concentrated in newer communities, while several established residential communities are cooling. This is the mix shift the City should plan for.</div>
+      <div class="big-statement fragment fade-up">Growth is concentrated in newer communities, while several established residential communities are cooling. This is the shift the City should plan for.</div>
       </div>
       <aside class="notes">
         On an equal-period basis, residential activity is down in both permits and value, while
@@ -322,7 +393,7 @@
     </section>
 
     <!-- 11. Q2 DRIVERS -->
-    <section>
+    <section data-qtag="Q2 · Cost drivers" data-qclass="q2">
       <h2>What drives a permit's project cost? </h2>
       <div class="cols center">
         <figure>
@@ -348,7 +419,7 @@
     </section>
 
     <!-- 12. Q2 RATIOS -->
-    <section>
+    <section data-qtag="Q2 · Cost drivers" data-qclass="q2">
       <h2>New-build work costs about four times existing residential per unit</h2>
       <div class="cols tight">
         <div class="box">
@@ -375,7 +446,7 @@
     </section>
 
     <!-- 13. Q3 CLUSTERS -->
-    <section>
+    <section data-qtag="Q3 · Segmentation" data-qclass="q3">
       <h2>Calgary's four community profiles </h2>
       <div class="cols center">
         <figure>
@@ -399,7 +470,7 @@
     </section>
 
     <!-- 14. Q3 PROFILES -->
-    <section>
+    <section data-qtag="Q3 · Segmentation" data-qclass="q3">
       <h2>What each community profile needs</h2>
       <div class="cols">
         <div class="box">
@@ -533,6 +604,8 @@
   </div>
 </div>
 
+<div id="qtag" class="qtag-fixed"></div>
+
 <script src="vendor/reveal.js"></script>
 <script src="vendor/notes.js"></script>
 <script src="vendor/zoom.js"></script>
@@ -548,6 +621,21 @@
     margin: 0.05,
     plugins: [ RevealNotes, RevealZoom ]
   });
+
+  function updateQtag() {
+    const slide = Reveal.getCurrentSlide();
+    const el = document.getElementById('qtag');
+    const tag = slide && slide.getAttribute('data-qtag');
+    if (tag) {
+      el.textContent = tag;
+      el.className = 'qtag-fixed ' + (slide.getAttribute('data-qclass') || '');
+      el.style.display = 'inline-block';
+    } else {
+      el.style.display = 'none';
+    }
+  }
+  Reveal.on('ready', updateQtag);
+  Reveal.on('slidechanged', updateQtag);
 </script>
 </body>
 </html>

@@ -25,6 +25,16 @@
 
 .reveal { font-size: 34px; }
 
+.reveal .slide-number {
+  font-size: 20px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  top: 8px;
+  left: 8px;
+  right: auto;
+  bottom: auto;
+}
+
 .fragment.blur { filter: blur(5px); }
 .fragment.blur.visible { filter: none; }
 
@@ -68,6 +78,10 @@
 .box.green {
   background: rgba(133, 153, 0, 0.12);
   border-color: rgba(133, 153, 0, 0.35);
+}
+.box.yellow {
+  background: rgba(181, 137, 0, 0.10);
+  border-color: rgba(181, 137, 0, 0.38);
 }
 .box h3 { margin-top: 0; font-size: 1.05em; }
 
@@ -161,6 +175,7 @@ figure { margin: 0; }
   border-radius: 8px;
 }
 .reveal .chart-img { padding: 6px; }
+.reveal .schema-fig img { max-height: 72vh; }
 .caption { font-size: 0.42em; margin-top: 0.6em; }
 
 /* Pills */
@@ -182,7 +197,7 @@ figure { margin: 0; }
 /* Table */
 .reveal table.data {
   width: 100%;
-  font-size: 0.45em;
+  font-size: 0.55em;
   border-collapse: collapse;
 }
 .reveal table.data th {
@@ -200,6 +215,16 @@ figure { margin: 0; }
 .reveal table.data td.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+.reveal table.data .eng {
+  padding: 0 2px;
+  border-radius: 3px;
+  transition: background-color 0.35s ease, color 0.35s ease, font-weight 0.35s ease;
+}
+.reveal table.data tbody.dq-eng.visible .eng {
+  background-color: rgba(203, 75, 22, 0.16);
+  color: #9c370f;
+  font-weight: 700;
 }
 
 .status {
@@ -263,6 +288,36 @@ figure { margin: 0; }
   list-style-position: inside;
 }
 .reveal .agenda li { margin-left: 0; padding-left: 0; }
+
+/* Question section tag: top-right of the slide, opposite the page number */
+.qtag-fixed {
+  display: none;
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 31;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #268bd2;
+  background: rgba(38, 139, 210, 0.14);
+  border: 1px solid rgba(38, 139, 210, 0.4);
+}
+.qtag-fixed.q2 {
+  color: #cb4b16;
+  background: rgba(203, 75, 22, 0.14);
+  border-color: rgba(203, 75, 22, 0.4);
+}
+.qtag-fixed.q3 {
+  color: #6b7c00;
+  background: rgba(133, 153, 0, 0.16);
+  border-color: rgba(133, 153, 0, 0.4);
+}
 
 /* Title and closing */
 .reveal .title-slide h2 {
